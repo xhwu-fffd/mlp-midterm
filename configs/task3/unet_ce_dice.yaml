@@ -1,0 +1,7 @@
+_base_: _base_.yaml
+
+loss:
+  type: ce_dice
+  ce_weight: 1.0
+  dice_weight: 1.0
+  dice_include_bg: true

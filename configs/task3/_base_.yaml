@@ -1,0 +1,51 @@
+# Common defaults for task3 (Stanford Background U-Net)
+project: hw-midterm-task3
+
+data:
+  root: data/iccv09Data
+  num_classes: 8
+  ignore_index: 255       # original -1 (unknown) gets remapped to this
+  img_size: 256           # must be divisible by 32 for U-Net
+  num_workers: 8
+  pin_memory: true
+  split:                  # 500/107/108 by file-name hash; fixed regardless of seed
+    train: 500
+    val: 107
+    test: 108
+
+model:
+  name: unet
+  in_channels: 3
+  base_channels: 64
+  use_bn: true
+  up_mode: transpose      # transpose | bilinear
+
+loss:
+  type: ce_dice           # ce | dice | ce_dice
+  ce_weight: 1.0
+  dice_weight: 1.0
+  dice_include_bg: true   # include all 8 classes in soft Dice
+
+optim:
+  optimizer: adamw
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+
+scheduler:
+  warmup_epochs: 5
+  type: poly              # poly | cosine
+  poly_power: 0.9
+  min_lr_factor: 0.0
+
+train:
+  epochs: 200
+  batch_size: 64          # global batch (split across DDP world)
+  amp: true
+  grad_clip: 0.0
+  log_interval: 20
+
+eval:
+  batch_size: 64
+
+output:
+  root: outputs/task3
